@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTP 多策略框架 · 使用文档</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#111c33; --panel2:#0b1424; --line:#1e2d4a;
+    --txt:#d6e2f5; --muted:#8aa0c0; --accent:#4f9dff; --accent2:#38d39f;
+    --warn:#ffb454; --danger:#ff6b6b; --code-bg:#0a1220;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",
+      "Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75; font-size:15px;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{
+    font-family:"JetBrains Mono","Fira Code",Consolas,Monaco,monospace;
+    background:var(--code-bg); padding:2px 6px; border-radius:4px;
+    font-size:.88em; color:#9ad1ff;
+  }
+  pre{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; line-height:1.6; font-size:13.5px;
+  }
+  pre code{background:none; padding:0; color:#c9d8ee}
+  .wrap{display:flex; max-width:1400px; margin:0 auto}
+  /* 侧边栏 */
+  nav{
+    width:260px; flex-shrink:0; height:100vh; position:sticky; top:0;
+    overflow-y:auto; padding:24px 16px; border-right:1px solid var(--line);
+    background:var(--panel2);
+  }
+  nav h2{font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:0 0 12px}
+  nav ul{list-style:none; padding:0; margin:0}
+  nav li{margin:2px 0}
+  nav a{display:block; padding:6px 10px; border-radius:6px; color:var(--txt); font-size:14px}
+  nav a:hover{background:var(--panel); text-decoration:none}
+  nav .sub a{padding-left:24px; font-size:13px; color:var(--muted)}
+  /* 主体 */
+  main{flex:1; padding:40px 56px; min-width:0}
+  header.hero{
+    border-bottom:1px solid var(--line); padding-bottom:28px; margin-bottom:36px;
+  }
+  header.hero h1{margin:0 0 8px; font-size:32px; letter-spacing:.5px}
+  header.hero p{margin:0; color:var(--muted); font-size:15px}
+  .badges{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap}
+  .badge{
+    font-size:12px; padding:3px 10px; border-radius:20px;
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
+  }
+  section{margin-bottom:56px; scroll-margin-top:24px}
+  h2.sec{
+    font-size:22px; margin:0 0 18px; padding-left:12px;
+    border-left:4px solid var(--accent);
+  }
+  h3{font-size:17px; margin:28px 0 10px; color:#eaf2ff}
+  p{margin:10px 0}
+  ul{padding-left:22px}
+  li{margin:5px 0}
+  /* 提示框 */
+  .note,.warn,.danger{
+    border-radius:8px; padding:12px 16px; margin:16px 0; font-size:14px;
+    border-left:4px solid;
+  }
+  .note{background:rgba(79,157,255,.08); border-color:var(--accent)}
+  .warn{background:rgba(255,180,84,.08); border-color:var(--warn)}
+  .danger{background:rgba(255,107,107,.08); border-color:var(--danger)}
+  .note b,.warn b,.danger b{color:#fff}
+  /* 表格 */
+  table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px}
+  th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+  th{background:var(--panel); color:#cfe0f7; font-weight:600}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  td code{white-space:nowrap}
+  /* 网格卡片 */
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:16px 0}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px;
+  }
+  .card h4{margin:0 0 6px; font-size:15px; color:var(--accent2)}
+  .card p{margin:0; font-size:13.5px; color:var(--muted)}
+  /* 目录小标题 */
+  .toc-inline{font-size:13px; color:var(--muted); margin-bottom:8px}
+  /* 页脚 */
+  footer{border-top:1px solid var(--line); padding:24px 0; color:var(--muted); font-size:13px}
+  @media(max-width:900px){
+    nav{display:none}
+    main{padding:28px 20px}
+    header.hero h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 侧边栏 ================= -->
+  <nav>
+    <h2>目录</h2>
+    <ul>
+      <li><a href="#intro">1. 框架简介</a></li>
+      <li><a href="#install">2. 目录与依赖</a></li>
+      <li><a href="#quick">3. 快速开始</a></li>
+      <ul class="sub">
+        <li><a href="#quick-legacy">3.1 单策略（老写法）</a></li>
+        <li><a href="#quick-class">3.2 多策略（Strategy 基类）</a></li>
+        <li><a href="#quick-multi">3.3 多账号</a></li>
+      </ul>
+      <li><a href="#api">4. API 速查</a></li>
+      <ul class="sub">
+        <li><a href="#api-app">4.1 CtpLite</a></li>
+        <li><a href="#api-strategy">4.2 Strategy 基类</a></li>
+        <li><a href="#api-api">4.3 Api 底层</a></li>
+        <li><a href="#api-msg">4.4 消息字段</a></li>
+      </ul>
+      <li><a href="#write">5. 编写策略</a></li>
+      <ul class="sub">
+        <li><a href="#write-bar">5.1 K 线策略</a></li>
+        <li><a href="#write-renko">5.2 砖型图策略</a></li>
+        <li><a href="#write-tick">5.3 Tick 策略</a></li>
+        <li><a href="#write-multi">5.4 多合约策略</a></li>
+      </ul>
+      <li><a href="#pos">6. 仓位模型</a></li>
+      <li><a href="#pitfall">7. 常见坑</a></li>
+      <li><a href="#faq">8. FAQ</a></li>
+    </ul>
+  </nav>
+
+  <!-- ================= 主体 ================= -->
+  <main>
+
+    <header class="hero">
+      <h1>CTP 多策略框架 · 使用文档</h1>
+      <p>基于 ctypes 封装 ctp.dll，支持多策略 / 多合约 / 多账号，兼容原单策略写法。</p>
+      <div class="badges">
+        <span class="badge">Python 3.7+</span>
+        <span class="badge">单文件框架</span>
+        <span class="badge">多策略隔离</span>
+        <span class="badge">K线 / 砖型图 / Tick</span>
+        <span class="badge">SimNow 可用</span>
+      </div>
+    </header>
+
+    <!-- ========== 1 简介 ========== -->
+    <section id="intro">
+      <h2 class="sec">1. 框架简介</h2>
+      <p>本框架把 <code>ctp.dll</code> 的 C 接口包装成 Python 对象，用<strong>回调注册</strong>的方式写策略。
+      核心由三层组成：</p>
+      <div class="grid">
+        <div class="card">
+          <h4>Api</h4>
+          <p>直接持有 DLL，负责登录、订阅、下单、K 线拉取、仓位账本。单实例对应一个账号。</p>
+        </div>
+        <div class="card">
+          <h4>CtpLite</h4>
+          <p>事件分发中心。用装饰器 <code>@app.on_bar</code> 等注册回调，<code>app.run()</code> 进入主循环。</p>
+        </div>
+        <div class="card">
+          <h4>Strategy</h4>
+          <p>策略基类。子类只需声明 <code>codelist / objtype / cycle</code> 并重写 <code>on_bar</code> 等方法。</p>
+        </div>
+      </div>
+      <div class="note">
+        <b>核心设计：</b>仓位账本以 <code>(策略名, 合约)</code> 为键隔离。同一账号下多个策略对同一合约
+        各自记账、互不踩踏；真实持仓以 <code>on_pos / on_order</code> 为准。
+      </div>
+    </section>
+
+    <!-- ========== 2 目录与依赖 ========== -->
+    <section id="install">
+      <h2 class="sec">2. 目录与依赖</h2>
+      <pre><code>your_project/
+├── CtpLite.py          # 框架文件（本框架）
+├── ctp.dll               # CTP 封装 DLL（32/64 位需与 Python 一致）
+├── thostmduserapi_se.dll # CTP行情库
+├── thosttraderapi_se.dll # CTP交易库
+├── config.ini            # 登录配置（可选，用 InitEx 时不需要）
+└── strategies/           # 你的策略文件（可选）</code></pre>
+
+      <h3>config.ini 格式</h3>
+      <pre><code>broker_id = 9999
+user_id   = 123456
+password  = ******
+td_addr   = tcp://182.254.243.31:40001
+md_addr   = tcp://182.254.243.31:40011
+app_id    = simnow_client_test
+auth_code = 0000000000000000</code></pre>
+
+      <div class="warn">
+        <b>位数必须一致：</b>64 位 Python 只能加载 64 位 <code>ctp.dll</code>，否则报
+        <code>OSError: [WinError 193]</code>。
+      </div>
+    </section>
+
+    <!-- ========== 3 快速开始 ========== -->
+    <section id="quick">
+      <h2 class="sec">3. 快速开始</h2>
+
+      <h3 id="quick-legacy">3.1 单策略（老写法，零修改）</h3>
+      <p>不写 <code>strategy</code>、不用基类，策略名默认为 <code>"default"</code>。</p>
+      <pre><code>from CtpLite import CtpLite
+
+app = CtpLite()          # 不调 init 则读 config.ini
+
+@app.on_bar("rb2701", 3)
+def on_bar(m):
+    print("K线:", m["symbol"], m["close"])
+
+@app.on_tick("i2701")
+def on_tick(m):
+    print("Tick:", m["instrument_id"], m["last_price"])
+
+@app.on_renko("IM2612", 5)
+def on_renko(m):
+    print("砖:", m["direction"], m["close"])
+    # if m["direction"] == 1:
+    #     app.buy(m["symbol"], 1, m["close"])
+
+app.run()</code></pre>
+
+      <h3 id="quick-class">3.2 多策略（Strategy 基类）</h3>
+      <p>继承 <code>Strategy</code>，声明类属性，重写回调。实例化即注册。</p>
+      <pre><code>from CtpLite import CtpLite, Strategy, objtype, cycle
+
+class MACross(Strategy):
+    name = "ma_cross"           # 策略名，全局唯一
+    codelist = ["rb2701"]       # 合约列表
+    objtype = objtype.bar       # 事件类型
+    cycle = cycle.Min5          # K线周期
+
+    def on_init(self):
+        self.fast, self.slow = [], []
+
+    def on_bar(self, bar, tick=None):
+        code = bar["symbol"]
+        bars = self.get_bars(code, self.cycle, 100)
+        if len(bars) &lt; 30:
+            return
+        c = [b["close"] for b in bars]
+        f = sum(c[-10:]) / 10
+        s = sum(c[-30:]) / 30
+        pos = self.get_pos(code)
+        px = c[-1]
+        if f &gt; s and pos["pos_long"] == 0:
+            if pos["pos_short"]:
+                self.buy_close(code, pos["pos_short"], px)
+            self.buy_open(code, 1, px)
+        elif f &lt; s and pos["pos_short"] == 0:
+            if pos["pos_long"]:
+                self.sell_close(code, pos["pos_long"], px)
+            self.sell_open(code, 1, px)
+
+if __name__ == "__main__":
+    app = CtpLite()
+    MACross(app)        # 实例化即注册，自动订阅 rb2701 的 Min5 K线 + tick
+    app.run()</code></pre>
+
+      <h3 id="quick-multi">3.3 多账号</h3>
+      <p>每个账号一个 <code>CtpLite</code> 实例，各自跑线程。</p>
+      <pre><code>from CtpLite import CtpLite, Strategy, objtype, cycle, run_in_threads
+
+def make_app(user, pwd):
+    return CtpLite().init(
+        broker_id="9999", user_id=user, password=pwd,
+        app_id="simnow_client_test", auth_code="0"*16,
+        td_addr="tcp://182.254.243.31:40001",
+        md_addr="tcp://182.254.243.31:40011",
+    )
+
+app_a = make_app("A_user", "A_pwd")
+app_b = make_app("B_user", "B_pwd")
+
+class AStrategy(Strategy):
+    name = "A_ma"
+    codelist = ["rb2701"]
+    objtype = objtype.bar
+    cycle = cycle.Min5
+    def on_bar(self, bar, tick=None):
+        pass    # 你的逻辑
+
+class BStrategy(Strategy):
+    name = "B_renko"
+    codelist = ["IM2612"]
+    objtype = objtype.renko
+    renko_ticks = 5
+    def on_renko(self, brick, tick=None):
+        pass
+
+AStrategy(app_a)
+BStrategy(app_b)
+run_in_threads([app_a, app_b])</code></pre>
+
+      <div class="warn">
+        <b>DLL 单例问题：</b>如果两个实例的回调互相覆盖（行情串号），说明 DLL 是进程级单例，
+        必须改用<strong>多进程</strong>：每个账号起一个 Python 进程。
+      </div>
+    </section>
+
+    <!-- ========== 4 API 速查 ========== -->
+    <section id="api">
+      <h2 class="sec">4. API 速查</h2>
+
+      <h3 id="api-app">4.1 CtpLite</h3>
+      <table>
+        <thead><tr><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>init(**kw)</code></td><td>显式登录。不调用则读 config.ini</td></tr>
+          <tr><td><code>strategy(name)</code></td><td>上下文管理器，绑定策略名</td></tr>
+          <tr><td><code>on_bar(symbol, period)</code></td><td>注册 K 线回调</td></tr>
+          <tr><td><code>on_tick(symbol)</code></td><td>注册 Tick 回调</td></tr>
+          <tr><td><code>on_renko(symbol, ticks)</code></td><td>注册砖型图回调</td></tr>
+          <tr><td><code>on_order()</code></td><td>委托状态回调</td></tr>
+          <tr><td><code>on_pos(symbol)</code></td><td>单合约持仓回调</td></tr>
+          <tr><td><code>on_poslist()</code></td><td>全部持仓回调</td></tr>
+          <tr><td><code>on_account()</code></td><td>账户资金回调</td></tr>
+          <tr><td><code>buy / sell / buy_close / sell_close</code></td><td>下单</td></tr>
+          <tr><td><code>set(s, target, p, lot=1)</code></td><td>目标仓位模式</td></tr>
+          <tr><td><code>kline(s, p, n=100)</code></td><td>拉历史 K 线</td></tr>
+          <tr><td><code>run()</code></td><td>启动主循环（阻塞）</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="api-strategy">4.2 Strategy 基类</h3>
+      <table>
+        <thead><tr><th>类属性 / 方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>策略名（唯一，用于仓位隔离）</td></tr>
+          <tr><td><code>codelist</code></td><td>合约列表，基类循环订阅</td></tr>
+          <tr><td><code>objtype</code></td><td><code>objtype.bar / renko / tick</code></td></tr>
+          <tr><td><code>cycle</code></td><td><code>cycle.Min5</code> 等，K 线周期</td></tr>
+          <tr><td><code>renko_ticks</code></td><td>砖型图 tick 数</td></tr>
+          <tr><td><code>on_init()</code></td><td>绑定后调用一次</td></tr>
+          <tr><td><code>on_bar(bar, tick=None)</code></td><td>K 线回调</td></tr>
+          <tr><td><code>on_renko(brick, tick=None)</code></td><td>砖型图回调</td></tr>
+          <tr><td><code>on_tick(tick, code)</code></td><td>Tick 回调（注意第二参是合约）</td></tr>
+          <tr><td><code>get_bars(code, cycle, n)</code></td><td>拉 K 线</td></tr>
+          <tr><td><code>get_pos(code)</code></td><td>返回 <code>{pos_long, pos_short}</code></td></tr>
+          <tr><td><code>MA(bars, n)</code></td><td>简单均线工具函数</td></tr>
+          <tr><td><code>buy_open / sell_open / buy_close / sell_close</code></td><td>四类下单，自动记账</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="api-api">4.3 Api 底层</h3>
+      <table>
+        <thead><tr><th>方法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>init(...)</code></td><td>保存登录参数</td></tr>
+          <tr><td><code>start() / stop()</code></td><td>启动 / 停止 DLL</td></tr>
+          <tr><td><code>sub / sub_kl / sub_renko</code></td><td>订阅</td></tr>
+          <tr><td><code>kline(s, p, n)</code></td><td>拉 K 线，返回 list[dict]</td></tr>
+          <tr><td><code>buy / sell / buy_close / sell_close</code></td><td>下单</td></tr>
+          <tr><td><code>get_pos(sid, symbol)</code></td><td>读策略仓位</td></tr>
+          <tr><td><code>add_pos(sid, symbol, dlong, dshort)</code></td><td>更新本地仓位账本</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="api-msg">4.4 消息字段（回调参数 m）</h3>
+      <table>
+        <thead><tr><th>类型</th><th>关键字段</th></tr></thead>
+        <tbody>
+          <tr><td>K 线 (type=91)</td><td><code>symbol, period, close, open, high, low, volume</code></td></tr>
+          <tr><td>砖型图 (type=88)</td><td><code>symbol, brick_ticks, direction(1/-1), close</code></td></tr>
+          <tr><td>Tick (type=31)</td><td><code>instrument_id, last_price, volume, bid_price1, ask_price1</code></td></tr>
+          <tr><td>委托 (type=33)</td><td><code>order_status, symbol, direction, offset, volume</code></td></tr>
+          <tr><td>账户 (type=4)</td><td><code>position_pnl, balance, available</code></td></tr>
+          <tr><td>持仓 (type=90)</td><td><code>symbol, pos_long, pos_short, ...</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        框架会给每条消息注入 <code>m["_strategy_id"]</code>，标识是哪个策略的回调。原代码不读它则无影响。
+      </div>
+    </section>
+
+    <!-- ========== 5 编写策略 ========== -->
+    <section id="write">
+      <h2 class="sec">5. 编写策略</h2>
+      <p>写策略的固定套路：</p>
+      <ul>
+        <li>继承 <code>Strategy</code></li>
+        <li>设类属性 <code>name / codelist / objtype / cycle(或 renko_ticks)</code></li>
+        <li>重写 <code>on_init</code> 初始化状态</li>
+        <li>重写对应回调 <code>on_bar / on_renko / on_tick</code></li>
+        <li>用 <code>self.get_bars / self.get_pos</code> 取数据，用 <code>self.buy_open</code> 等下单</li>
+        <li>在入口 <code>YourStrategy(app)</code> 实例化</li>
+      </ul>
+
+      <h3 id="write-bar">5.1 K 线策略（双均线）</h3>
+      <pre><code>class MACross(Strategy):
+    name = "ma_cross"
+    codelist = ["rb2701", "hc2701"]
+    objtype = objtype.bar
+    cycle = cycle.Min5
+
+    def on_init(self):
+        self.entry = {}
+
+    def on_bar(self, bar, tick=None):
+        code = bar["symbol"]
+        bars = self.get_bars(code, self.cycle, 40)
+        if len(bars) &lt; 31:
+            return
+        f, s = self.MA(bars, 10), self.MA(bars, 30)
+        fp, sp = self.MA(bars[:-1], 10), self.MA(bars[:-1], 30)
+        pos, px = self.get_pos(code), bars[-1]["close"]
+        lq, sq = pos["pos_long"], pos["pos_short"]
+
+        if fp &lt;= sp and f &gt; s and lq == 0:
+            if sq: self.buy_close(code, sq, px)
+            self.buy_open(code, 1, px)
+        elif fp &gt;= sp and f &lt; s and sq == 0:
+            if lq: self.sell_close(code, lq, px)
+            self.sell_open(code, 1, px)</code></pre>
+
+      <h3 id="write-renko">5.2 砖型图策略（连续同向砖）</h3>
+      <pre><code>class RenkoTrend(Strategy):
+    name = "renko_trend"
+    codelist = ["IM2612"]
+    objtype = objtype.renko
+    renko_ticks = 5
+
+    def on_init(self):
+        self.streak = {}
+
+    def on_renko(self, brick, tick=None):
+        code = brick["symbol"]
+        d = brick.get("direction", 0)
+        px = brick["close"]
+        cur = self.streak.get(code, 0)
+        self.streak[code] = (cur + d) if cur * d &gt; 0 else d
+
+        pos = self.get_pos(code)
+        lq, sq = pos["pos_long"], pos["pos_short"]
+        if self.streak[code] &gt;= 3 and lq == 0:
+            if sq: self.buy_close(code, sq, px)
+            self.buy_open(code, 1, px)
+            self.streak[code] = 0
+        elif self.streak[code] &lt;= -3 and sq == 0:
+            if lq: self.sell_close(code, lq, px)
+            self.sell_open(code, 1, px)
+            self.streak[code] = 0</code></pre>
+
+      <h3 id="write-tick">5.3 Tick 策略（区间突破）</h3>
+      <pre><code>class TickBreak(Strategy):
+    name = "tick_break"
+    codelist = ["i2701"]
+    objtype = objtype.tick
+
+    def on_init(self):
+        self.hist = {}
+
+    def on_tick(self, tick, code):
+        px = tick.get("last_price", 0)
+        if px &lt;= 0:
+            return
+        h = self.hist.setdefault(code, [])
+        if len(h) &gt;= 30:
+            pos = self.get_pos(code)
+            lq, sq = pos["pos_long"], pos["pos_short"]
+            if px &gt; max(h) and lq == 0:
+                if sq: self.buy_close(code, sq, px)
+                self.buy_open(code, 1, px)
+                self.hist[code] = []
+                return
+            if px &lt; min(h) and sq == 0:
+                if lq: self.sell_close(code, lq, px)
+                self.sell_open(code, 1, px)
+                self.hist[code] = []
+                return
+        h.append(px)
+        if len(h) &gt; 30:
+            h.pop(0)</code></pre>
+
+      <h3 id="write-multi">5.4 多合约 + 多周期策略</h3>
+      <p>基类只按 <code>objtype</code> 自动注册一种事件。若策略需要同时处理 K 线和 Tick，
+      或不同合约不同周期，可以重写 <code>bind()</code>：</p>
+      <pre><code>class Multi(Strategy):
+    name = "multi"
+    def __init__(self, app):
+        self.state = {}
+        super().__init__(app)
+
+    def bind(self):
+        app = self.app
+        with app.strategy(self.name):
+            @app.on_bar("rb2701", 60)      # 1 分钟
+            def _a(m): self.on_bar_a(m)
+
+            @app.on_bar("rb2701", 300)     # 5 分钟
+            def _b(m): self.on_bar_b(m)
+
+            @app.on_tick("rb2701")
+            def _t(m): self.on_tick_rb(m)
+
+    def on_bar_a(self, m): pass
+    def on_bar_b(self, m): pass
+    def on_tick_rb(self, m): pass</code></pre>
+      <div class="note">
+        重写 <code>bind()</code> 时记得用 <code>with app.strategy(self.name)</code> 包裹，
+        否则策略名会是 <code>"default"</code>，仓位隔离失效。
+      </div>
+    </section>
+
+    <!-- ========== 6 仓位模型 ========== -->
+    <section id="pos">
+      <h2 class="sec">6. 仓位模型</h2>
+      <p>框架有两套仓位模型，按需选用：</p>
+
+      <h3>多空分开（推荐，Strategy 基类默认）</h3>
+      <p><code>get_pos(code)</code> 返回：</p>
+      <pre><code>{"pos_long": 2, "pos_short": 0}</code></pre>
+      <p>用 <code>buy_open / sell_open / buy_close / sell_close</code> 操作。
+      每次下单<strong>即时更新本地账本</strong>（未考虑拒单/部分成交）。</p>
+
+      <h3>净仓位（app.set）</h3>
+      <p><code>set(symbol, target, price)</code>：target 为净仓位（多正空负），
+      框架会先平后开。单策略简单场景可用。</p>
+
+      <div class="danger">
+        <b>本地账本 ≠ 真实持仓。</b>本地账本按策略隔离，用于策略判断；真实持仓以
+        <code>on_pos</code> / <code>on_order</code> 全成回报为准。实盘建议：
+        <ul>
+          <li>策略内部维护自己的 <code>self.pos</code>，与 <code>get_pos</code> 交叉校验</li>
+          <li>在 <code>on_order</code> 里核对 <code>order_status == "全部成交"</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 7 常见坑 ========== -->
+    <section id="pitfall">
+      <h2 class="sec">7. 常见坑</h2>
+
+      <table>
+        <thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>OSError: [WinError 193]</code></td>
+            <td>DLL 与 Python 位数不一致</td>
+            <td>32 位 Python 配 32 位 DLL</td>
+          </tr>
+          <tr>
+            <td>收不到 K 线回调</td>
+            <td><code>period</code> 整数与 DLL 编码不一致</td>
+            <td>打印一条原始 K 线消息，看 <code>m["period"]</code> 值，调整 <code>cycle</code> 枚举</td>
+          </tr>
+          <tr>
+            <td>多策略同一合约仓位串</td>
+            <td>没用 <code>strategy</code> 上下文或基类</td>
+            <td>用 <code>with app.strategy(name)</code> 或继承 Strategy</td>
+          </tr>
+          <tr>
+            <td><code>SubscribeRenko</code> 不存在</td>
+            <td>DLL 未导出该函数</td>
+            <td>框架已做 hasattr 判断；确认 DLL 版本</td>
+          </tr>
+          <tr>
+            <td>多账号回调串号</td>
+            <td>DLL 进程级单例</td>
+            <td>改多进程，每账号一进程</td>
+          </tr>
+          <tr>
+            <td>策略没收到回调</td>
+            <td>类属性在 <code>super().__init__</code> 之后才设置</td>
+            <td>先设 <code>codelist/objtype/cycle</code>，再调 <code>super().__init__(app)</code></td>
+          </tr>
+          <tr>
+            <td>MACD 信号乱</td>
+            <td>用 SMA 近似 EMA，DEA 算法错误</td>
+            <td>改用递推 EMA（见 FAQ）</td>
+          </tr>
+          <tr>
+            <td><code>get_bars</code> 很慢</td>
+            <td>每根 K 线全量拉 100 根</td>
+            <td>基类加缓存，或只在 <code>on_init</code> 拉一次后增量维护</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ========== 8 FAQ ========== -->
+    <section id="faq">
+      <h2 class="sec">8. FAQ</h2>
+
+      <h3>Q1：同一个策略类，同一合约跑两份不同参数？</h3>
+      <p>构造时传 <code>name</code> 参数，实例级覆盖类属性：</p>
+      <pre><code>class MACross(Strategy):
+    def __init__(self, app, name, fast, slow):
+        self.name = name
+        self.fast_n, self.slow_n = fast, slow
+        super().__init__(app)
+
+MACross(app, "ma_fast", 5, 20)
+MACross(app, "ma_slow", 20, 60)</code></pre>
+
+      <h3>Q2：策略能访问别的策略仓位吗？</h3>
+      <p>理论上能（读 <code>app.api._pos</code>），但不建议。策略只应管自己的仓位。</p>
+
+      <h3>Q3：正确的 EMA / MACD 怎么写？</h3>
+      <pre><code>def ema_series(c, n):
+    k = 2 / (n + 1)
+    e = c[0]
+    out = [e]
+    for x in c[1:]:
+        e = x * k + e * (1 - k)
+        out.append(e)
+    return out
+
+c = [b["close"] for b in bars]
+ema12 = ema_series(c, 12)
+ema26 = ema_series(c, 26)
+dif = [a - b for a, b in zip(ema12, ema26)]
+dea = ema_series(dif, 9)
+# dif[-1] > dea[-1] → 金叉</code></pre>
+
+      <h3>Q4：策略之间共享数据？</h3>
+      <p>构造时传一个普通对象：</p>
+      <pre><code>class Shared:
+    def __init__(self):
+        self.risk_off = False
+
+shared = Shared()
+
+class S1(Strategy):
+    def __init__(self, app, shared):
+        self.shared = shared
+        super().__init__(app)
+    def on_bar(self, bar, tick=None):
+        if self.shared.risk_off:
+            return</code></pre>
+
+      <h3>Q5：怎么回测？</h3>
+      <p>当前框架是实盘/模拟框架。回测建议把策略逻辑抽成纯函数，
+      用历史 K 线数据驱动，复用同一套 <code>on_bar</code> 逻辑，替换
+      <code>get_bars / buy_open</code> 为回测引擎实现。</p>
+
+      <h3>Q6：Ctrl+C 退出干净吗？</h3>
+      <p>是。<code>app.run()</code> 捕获 <code>KeyboardInterrupt</code>，调用
+      <code>api.stop()</code> 释放 DLL。</p>
+    </section>
+
+    <footer>
+      <p>CTP 多策略框架使用文档 · 单 HTML 文件 · 可离线打开</p>
+      <p>提示：把本文件保存为 <code>docs.html</code> 与 <code>CtpLite.py</code> 放同一目录即可。</p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>
